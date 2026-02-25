@@ -7,19 +7,8 @@ class NativeVpnEngine {
 
   static Future<bool> connect(VpnServer server) async {
     try {
-      debugPrint("Attempting to connect to ${server.hostName} natively via PowerShell MS-SSTP...");
+      debugPrint("Attempting to connect to ${server.hostName} natively via PowerShell...");
       
-      // 0. Fast TCP Pre-check to avoid long Windows rasdial timeouts
-      // MS-SSTP uses TCP port 443. If it's closed, the server is blocked/dead.
-      try {
-        final socket = await Socket.connect(server.hostName, 443, timeout: const Duration(milliseconds: 2500));
-        socket.destroy();
-        debugPrint("TCP Pre-check successful. Server port 443 is open.");
-      } catch (e) {
-        debugPrint("TCP Pre-check failed. Server is blocking SSTP traffic, skipping rasdial.");
-        return false;
-      }
-
       // 1. Ensure any old profile is cleaned up first
       await disconnect();
 
